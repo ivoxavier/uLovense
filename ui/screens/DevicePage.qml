@@ -1,4 +1,3 @@
-
 import QtQuick 2.7
 import Lomiri.Components 1.3
 
@@ -6,12 +5,16 @@ Page {
     id: devicePage
 
     header: PageHeader {
+        id: deviceHeader
         title: i18n.tr("My Device")
     }
 
-    property bool connected: false
-    property int batteryLevel: 0
-    property string scanStatus: i18n.tr("Bluetooth not scanned")
+    property bool connected: bluetoothManager.connected
+    property bool connecting: bluetoothManager.connecting
+    property int batteryLevel: bluetoothManager.batteryLevel
+    property string scanStatus: bluetoothManager.connected
+                                ? i18n.tr("Connected to ") + bluetoothManager.connectedDeviceName
+                                : i18n.tr("Bluetooth not scanned")
 
     ListModel {
         id: devicesModel
@@ -22,18 +25,40 @@ Page {
 
         onScanningChanged: {
             if (bluetoothManager.scanning) {
-                devicePage.scanStatus = i18n.tr("Searching for BLE devices...")
+                devicePage.scanStatus = i18n.tr("Searching for Lovense devices...")
                 console.log("[uLovense][QML] BLE scan started")
             }
         }
 
-        onDeviceFound: {
-            console.log("[uLovense][QML] Device:", name, address, lowEnergy)
+        onConnectingChanged: {
+            if (bluetoothManager.connecting) {
+                devicePage.scanStatus = i18n.tr("Connecting to Lovense device...")
+            }
+        }
 
+        onConnectedChanged: {
+            if (bluetoothManager.connected) {
+                devicePage.scanStatus = i18n.tr("Connected to ") + bluetoothManager.connectedDeviceName
+                console.log("[uLovense][QML] Connected to:", bluetoothManager.connectedDeviceName)
+            } else {
+                vibrationDebounceTimer.stop()
+                vibrationSlider.value = 0
+                if (!bluetoothManager.connecting && !bluetoothManager.scanning) {
+                    devicePage.scanStatus = i18n.tr("Disconnected")
+                }
+            }
+        }
+
+        onDeviceFound: {
+            console.log("[uLovense][QML] Lovense device:", name, address, lowEnergy)
+
+            var displayName = name.length > 0 ? name : i18n.tr("Lovense device")
             var exists = false
 
             for (var i = 0; i < devicesModel.count; i++) {
                 if (devicesModel.get(i).address === address) {
+                    devicesModel.setProperty(i, "name", displayName)
+                    devicesModel.setProperty(i, "lowEnergy", lowEnergy)
                     exists = true
                     break
                 }
@@ -41,7 +66,7 @@ Page {
 
             if (!exists) {
                 devicesModel.append({
-                    "name": name.length > 0 ? name : "Unknown device",
+                    "name": displayName,
                     "address": address,
                     "lowEnergy": lowEnergy
                 })
@@ -49,13 +74,33 @@ Page {
         }
 
         onScanFinished: {
-            devicePage.scanStatus = i18n.tr("Search completed")
-            console.log("[uLovense][QML] BLE scan completed")
+            if (!bluetoothManager.connecting && !bluetoothManager.connected) {
+                devicePage.scanStatus = devicesModel.count > 0
+                        ? i18n.tr("Search completed")
+                        : i18n.tr("No Lovense devices found")
+            }
+            console.log("[uLovense][QML] BLE scan completed. Count:", devicesModel.count)
         }
 
         onScanError: {
             devicePage.scanStatus = i18n.tr("Bluetooth error: ") + message
-            console.warn("[uLovense][QML] BLE error:", message)
+            console.warn("[uLovense][QML] BLE scan error:", message)
+        }
+
+        onDeviceError: {
+            devicePage.scanStatus = i18n.tr("Connection error: ") + message
+            console.warn("[uLovense][QML] BLE device error:", message)
+        }
+    }
+
+    Timer {
+        id: vibrationDebounceTimer
+        interval: 120
+        repeat: false
+        onTriggered: {
+            if (devicePage.connected) {
+                bluetoothManager.setVibration(Math.round(vibrationSlider.value))
+            }
         }
     }
 
@@ -65,11 +110,16 @@ Page {
 
     Rectangle {
         anchors.fill: parent
-        color: "#101018"
+        color: appTheme.backgroundColor
     }
 
     Flickable {
-        anchors.fill: parent
+        anchors {
+            top: deviceHeader.bottom
+            left: parent.left
+            right: parent.right
+            bottom: parent.bottom
+        }
         contentHeight: deviceColumn.height + units.gu(6)
         clip: true
 
@@ -87,7 +137,7 @@ Page {
 
             Label {
                 text: i18n.tr("My Lovense Device")
-                color: "#FFFFFF"
+                color: appTheme.textPrimaryColor
                 font.pixelSize: units.gu(3)
                 font.bold: true
             }
@@ -96,8 +146,8 @@ Page {
                 width: parent.width
                 height: units.gu(22)
                 radius: units.gu(2)
-                color: "#1D1D2B"
-                border.color: "#343044"
+                color: appTheme.surfaceColor
+                border.color: appTheme.surfaceBorderColor
 
                 Column {
                     anchors.centerIn: parent
@@ -106,14 +156,16 @@ Page {
                     Label {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: "♡"
-                        color: "#C879FF"
+                        color: connected ? appTheme.statusConnectedColor : appTheme.accentColor
                         font.pixelSize: units.gu(8)
                     }
 
                     Label {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: "Lovense Lush"
-                        color: "#FFFFFF"
+                        text: connected
+                              ? bluetoothManager.connectedDeviceName
+                              : i18n.tr("Lovense")
+                        color: appTheme.textPrimaryColor
                         font.pixelSize: units.gu(2.5)
                         font.bold: true
                     }
@@ -122,22 +174,37 @@ Page {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: connected
                               ? i18n.tr("Connected")
-                              : i18n.tr("Not connected")
-                        color: connected ? "#55DD99" : "#FF6677"
+                              : (connecting ? i18n.tr("Connecting...") : i18n.tr("Not connected"))
+                        color: connected
+                               ? appTheme.statusConnectedColor
+                               : (connecting ? appTheme.statusWarningColor : appTheme.statusDisconnectedColor)
                     }
 
                     Label {
                         anchors.horizontalCenter: parent.horizontalCenter
                         visible: connected
                         text: i18n.tr("Battery: ") + batteryLevel + "%"
-                        color: "#AAAAAA"
+                        color: appTheme.textSecondaryColor
                     }
+                }
+            }
+
+            Button {
+                width: parent.width
+                visible: connected || connecting
+                text: connected ? i18n.tr("Disconnect") : i18n.tr("Cancel connection")
+                color: appTheme.dangerButtonColor
+
+                onClicked: {
+                    vibrationDebounceTimer.stop()
+                    vibrationSlider.value = 0
+                    bluetoothManager.disconnectDevice()
                 }
             }
 
             Label {
                 text: i18n.tr("Bluetooth discovery")
-                color: "#FFFFFF"
+                color: appTheme.textPrimaryColor
                 font.bold: true
                 font.pixelSize: units.gu(2.2)
             }
@@ -146,9 +213,9 @@ Page {
                 width: parent.width
                 text: bluetoothManager.scanning
                       ? i18n.tr("Searching...")
-                      : i18n.tr("Search for devices")
-                color: "#963FE0"
-                enabled: !bluetoothManager.scanning
+                      : i18n.tr("Search for Lovense devices")
+                color: appTheme.primaryButtonColor
+                enabled: !bluetoothManager.scanning && !connecting
 
                 onClicked: {
                     devicesModel.clear()
@@ -161,7 +228,7 @@ Page {
             Button {
                 width: parent.width
                 text: i18n.tr("Stop search")
-                color: "#383044"
+                color: appTheme.secondaryButtonColor
                 enabled: bluetoothManager.scanning
 
                 onClicked: {
@@ -174,13 +241,13 @@ Page {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 text: scanStatus
-                color: "#C879FF"
+                color: appTheme.accentColor
                 font.pixelSize: units.gu(1.7)
             }
 
             Label {
-                text: i18n.tr("Found devices: ") + devicesModel.count
-                color: "#FFFFFF"
+                text: i18n.tr("Lovense devices found: ") + devicesModel.count
+                color: appTheme.textPrimaryColor
                 font.bold: true
             }
 
@@ -188,11 +255,25 @@ Page {
                 model: devicesModel
 
                 delegate: Rectangle {
+                    readonly property bool isThisConnected: connected && bluetoothManager.connectedDeviceAddress === address
+
                     width: deviceColumn.width
                     height: units.gu(11)
                     radius: units.gu(1)
-                    color: "#1D1D2B"
-                    border.color: "#343044"
+                    color: isThisConnected ? appTheme.surfaceSelectedColor : appTheme.surfaceColor
+                    border.color: isThisConnected ? appTheme.accentColor : appTheme.surfaceBorderColor
+                    border.width: isThisConnected ? units.dp(2) : units.dp(1)
+                    opacity: connecting ? 0.6 : 1.0
+
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: !connecting && !isThisConnected
+                        onClicked: {
+                            console.log("[uLovense][QML] Connecting to:", address)
+                            devicePage.scanStatus = i18n.tr("Connecting to ") + name + "..."
+                            bluetoothManager.connectToAddress(address)
+                        }
+                    }
 
                     Column {
                         anchors {
@@ -205,7 +286,7 @@ Page {
                         Label {
                             width: parent.width
                             text: name
-                            color: "#FFFFFF"
+                            color: appTheme.textPrimaryColor
                             font.bold: true
                             elide: Text.ElideRight
                         }
@@ -213,13 +294,17 @@ Page {
                         Label {
                             width: parent.width
                             text: address
-                            color: "#AAAAAA"
+                            color: appTheme.textSecondaryColor
                             font.pixelSize: units.gu(1.5)
                         }
 
                         Label {
-                            text: lowEnergy ? "Bluetooth LE" : "Bluetooth Classic"
-                            color: lowEnergy ? "#55DD99" : "#FFBB66"
+                            text: isThisConnected
+                                  ? i18n.tr("Connected")
+                                  : (lowEnergy ? "Bluetooth LE • Lovense" : "Bluetooth Classic")
+                            color: isThisConnected
+                                   ? appTheme.statusConnectedColor
+                                   : (lowEnergy ? appTheme.statusConnectedColor : appTheme.statusWarningColor)
                             font.pixelSize: units.gu(1.5)
                         }
                     }
@@ -229,12 +314,12 @@ Page {
             Rectangle {
                 width: parent.width
                 height: units.gu(0.1)
-                color: "#343044"
+                color: appTheme.dividerColor
             }
 
             Label {
                 text: i18n.tr("Vibration intensity")
-                color: "#FFFFFF"
+                color: appTheme.textPrimaryColor
                 font.bold: true
                 font.pixelSize: units.gu(2.2)
             }
@@ -246,22 +331,30 @@ Page {
                 maximumValue: 20
                 value: 0
                 enabled: connected
+
+                onValueChanged: {
+                    if (devicePage.connected) {
+                        vibrationDebounceTimer.restart()
+                    }
+                }
             }
 
             Label {
                 text: Math.round(vibrationSlider.value) + " / 20"
-                color: "#C879FF"
+                color: appTheme.accentColor
                 font.pixelSize: units.gu(2)
             }
 
             Button {
                 width: parent.width
                 text: i18n.tr("Stop")
-                color: "#B83250"
+                color: appTheme.dangerButtonColor
                 enabled: connected
 
                 onClicked: {
+                    vibrationDebounceTimer.stop()
                     vibrationSlider.value = 0
+                    bluetoothManager.stopVibration()
                     console.log("[uLovense][QML] Stop clicked")
                 }
             }
@@ -270,7 +363,7 @@ Page {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 text: i18n.tr("Device controls will become available after connecting to your Lovense device.")
-                color: "#888899"
+                color: appTheme.textMutedColor
                 font.pixelSize: units.gu(1.5)
             }
         }

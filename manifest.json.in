@@ -9,7 +9,7 @@
             "desktop":  "ulovense.desktop"
         }
     },
-    "version": "1.0.1",
+    "version": "@BUILD_VERSION@",
     "maintainer": "Ivo Xavier <ivofernandes12@gmail.com>",
     "framework" : "$ENV{CLICK_FRAMEWORK}"
 }

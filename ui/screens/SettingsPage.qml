@@ -1,4 +1,3 @@
-
 import QtQuick 2.7
 import Lomiri.Components 1.3
 
@@ -6,16 +5,22 @@ Page {
     id: settingsPage
 
     header: PageHeader {
+        id: settingsHeader
         title: i18n.tr("Settings")
     }
 
     Rectangle {
         anchors.fill: parent
-        color: "#101018"
+        color: appTheme.backgroundColor
     }
 
     Flickable {
-        anchors.fill: parent
+        anchors {
+            top: settingsHeader.bottom
+            left: parent.left
+            right: parent.right
+            bottom: parent.bottom
+        }
         contentHeight: settingsColumn.height + units.gu(6)
         clip: true
 
@@ -32,8 +37,157 @@ Page {
             spacing: units.gu(3)
 
             Label {
+                text: i18n.tr("Appearance")
+                color: appTheme.textPrimaryColor
+                font.pixelSize: units.gu(2.5)
+                font.bold: true
+            }
+
+            Rectangle {
+                width: parent.width
+                height: themeCardColumn.height + units.gu(4)
+                radius: units.gu(2)
+                color: appTheme.surfaceColor
+                border.color: appTheme.surfaceBorderColor
+
+                Column {
+                    id: themeCardColumn
+
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        top: parent.top
+                        margins: units.gu(2)
+                    }
+
+                    spacing: units.gu(1.5)
+
+                    Label {
+                        text: i18n.tr("App theme")
+                        color: appTheme.textPrimaryColor
+                        font.pixelSize: units.gu(2)
+                        font.bold: true
+                    }
+
+                    Label {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        text: i18n.tr("Choose between the original uLovense theme, Dark, or Light.")
+                        color: appTheme.textSecondaryColor
+                        font.pixelSize: units.gu(1.5)
+                    }
+
+                    Repeater {
+                        model: [
+                            {
+                                "mode": "default",
+                                "label": i18n.tr("Current (uLovense)"),
+                                "description": i18n.tr("Signature deep violet look"),
+                                "bgSwatch": "#101018",
+                                "accentSwatch": "#C879FF"
+                            },
+                            {
+                                "mode": "dark",
+                                "label": i18n.tr("Dark"),
+                                "description": i18n.tr("Neutral dark interface"),
+                                "bgSwatch": "#111111",
+                                "accentSwatch": "#BB86FC"
+                            },
+                            {
+                                "mode": "light",
+                                "label": i18n.tr("Light"),
+                                "description": i18n.tr("Bright light interface"),
+                                "bgSwatch": "#F5F5F7",
+                                "accentSwatch": "#7E22CE"
+                            }
+                        ]
+
+                        delegate: Rectangle {
+                            readonly property bool selected: appTheme.themeMode === modelData.mode
+
+                            width: themeCardColumn.width
+                            height: units.gu(8)
+                            radius: units.gu(1.5)
+                            color: selected ? appTheme.surfaceSelectedColor : appTheme.backgroundColor
+                            border.color: selected ? appTheme.accentColor : appTheme.surfaceBorderColor
+                            border.width: selected ? units.dp(2) : units.dp(1)
+
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: appTheme.setThemeMode(modelData.mode)
+                            }
+
+                            Row {
+                                anchors {
+                                    fill: parent
+                                    leftMargin: units.gu(1.8)
+                                    rightMargin: units.gu(1.8)
+                                }
+                                spacing: units.gu(1.8)
+
+                                Rectangle {
+                                    width: units.gu(4)
+                                    height: units.gu(4)
+                                    radius: width / 2
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    color: modelData.bgSwatch
+                                    border.color: appTheme.surfaceBorderColor
+                                    border.width: units.dp(1)
+
+                                    Rectangle {
+                                        width: units.gu(1.6)
+                                        height: units.gu(1.6)
+                                        radius: width / 2
+                                        anchors.centerIn: parent
+                                        color: modelData.accentSwatch
+                                    }
+                                }
+
+                                Column {
+                                    width: parent.width - units.gu(9.5)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing: units.gu(0.3)
+
+                                    Label {
+                                        width: parent.width
+                                        text: modelData.label
+                                        color: appTheme.textPrimaryColor
+                                        font.pixelSize: units.gu(1.9)
+                                        font.bold: selected
+                                        elide: Text.ElideRight
+                                    }
+
+                                    Label {
+                                        width: parent.width
+                                        text: modelData.description
+                                        color: appTheme.textSecondaryColor
+                                        font.pixelSize: units.gu(1.4)
+                                        elide: Text.ElideRight
+                                    }
+                                }
+
+                                Label {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: selected ? "✓" : ""
+                                    color: appTheme.accentColor
+                                    font.pixelSize: units.gu(2.4)
+                                    font.bold: true
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                width: parent.width
+                height: units.gu(0.1)
+                color: appTheme.dividerColor
+            }
+
+            Label {
                 text: i18n.tr("General")
-                color: "#FFFFFF"
+                color: appTheme.textPrimaryColor
                 font.pixelSize: units.gu(2.5)
                 font.bold: true
             }
@@ -42,8 +196,8 @@ Page {
                 width: parent.width
                 height: units.gu(8)
                 radius: units.gu(2)
-                color: "#1D1D2B"
-                border.color: "#343044"
+                color: appTheme.surfaceColor
+                border.color: appTheme.surfaceBorderColor
 
                 Label {
                     anchors {
@@ -53,7 +207,7 @@ Page {
                     }
 
                     text: i18n.tr("Auto connect")
-                    color: "#FFFFFF"
+                    color: appTheme.textPrimaryColor
                     font.pixelSize: units.gu(2)
                 }
 
@@ -71,12 +225,12 @@ Page {
             Rectangle {
                 width: parent.width
                 height: units.gu(0.1)
-                color: "#343044"
+                color: appTheme.dividerColor
             }
 
             Label {
                 text: i18n.tr("Device preferences")
-                color: "#FFFFFF"
+                color: appTheme.textPrimaryColor
                 font.pixelSize: units.gu(2.5)
                 font.bold: true
             }
@@ -85,8 +239,8 @@ Page {
                 width: parent.width
                 height: units.gu(17)
                 radius: units.gu(2)
-                color: "#1D1D2B"
-                border.color: "#343044"
+                color: appTheme.surfaceColor
+                border.color: appTheme.surfaceBorderColor
 
                 Column {
                     anchors {
@@ -98,7 +252,7 @@ Page {
 
                     Label {
                         text: i18n.tr("Default intensity")
-                        color: "#FFFFFF"
+                        color: appTheme.textPrimaryColor
                         font.pixelSize: units.gu(2)
                     }
 
@@ -114,7 +268,7 @@ Page {
                     Label {
                         text: i18n.tr("Intensity: ") +
                               Math.round(intensitySlider.value) + " / 20"
-                        color: "#C879FF"
+                        color: appTheme.accentColor
                     }
                 }
             }
@@ -123,8 +277,8 @@ Page {
                 width: parent.width
                 height: units.gu(17)
                 radius: units.gu(2)
-                color: "#1D1D2B"
-                border.color: "#343044"
+                color: appTheme.surfaceColor
+                border.color: appTheme.surfaceBorderColor
 
                 Column {
                     anchors {
@@ -136,7 +290,7 @@ Page {
 
                     Label {
                         text: i18n.tr("Default duration")
-                        color: "#FFFFFF"
+                        color: appTheme.textPrimaryColor
                         font.pixelSize: units.gu(2)
                     }
 
@@ -152,7 +306,7 @@ Page {
                     Label {
                         text: Math.round(durationSlider.value) +
                               i18n.tr(" minutes")
-                        color: "#C879FF"
+                        color: appTheme.accentColor
                     }
                 }
             }
@@ -160,26 +314,20 @@ Page {
             Rectangle {
                 width: parent.width
                 height: units.gu(0.1)
-                color: "#343044"
+                color: appTheme.dividerColor
             }
 
             Label {
                 text: i18n.tr("Application")
-                color: "#FFFFFF"
+                color: appTheme.textPrimaryColor
                 font.pixelSize: units.gu(2.5)
                 font.bold: true
             }
 
             Label {
-                text: "uLovense 1.0.0"
-                color: "#9999AA"
+                text: i18n.tr("Version %1").arg(Qt.application.version)
+                color: appTheme.textSecondaryColor
                 font.pixelSize: units.gu(1.8)
-            }
-
-            Label {
-                text: i18n.tr("Developed by Ivo Xavier")
-                color: "#666677"
-                font.pixelSize: units.gu(1.5)
             }
         }
     }

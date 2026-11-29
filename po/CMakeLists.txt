@@ -5,6 +5,16 @@ set(DOMAIN ${FULL_PROJECT_NAME})
 set(POT_FILE ${DOMAIN}.pot)
 file(GLOB PO_FILES *.po)
 
+file(GLOB_RECURSE I18N_SRC_FILES
+    RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
+    "${CMAKE_SOURCE_DIR}/*.qml"
+    "${CMAKE_SOURCE_DIR}/*.cpp"
+    "${CMAKE_SOURCE_DIR}/*.h"
+    "${CMAKE_SOURCE_DIR}/*.js"
+)
+
+list(APPEND I18N_SRC_FILES "${CMAKE_CURRENT_BINARY_DIR}/${DESKTOP_FILE_NAME}.in.h")
+
 # Creates the .pot file containing the translations template
 add_custom_target(${POT_FILE} ALL
     COMMENT "Generating translation template"
