@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ulovense.ivoxavier\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 22:26+0000\n"
+"POT-Creation-Date: 2026-11-29 22:45+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22,8 +22,9 @@ msgid "YOUR DEVICE. YOUR CONTROL."
 msgstr ""
 
 #: ../build/aarch64-linux-gnu/app/po/ulovense.desktop.in.h:1
+#: ../build/x86_64-linux-gnu/app/po/ulovense.desktop.in.h:1
 #: ../ui/screens/MenuPage.qml:10
-#: /home/ixsvf/Documentos/GitHub/uLovense/build/x86_64-linux-gnu/app/po/ulovense.desktop.in.h:1
+#: /home/ixsvf/Documentos/GitHub/uLovense/build/aarch64-linux-gnu/app/po/ulovense.desktop.in.h:1
 msgid "uLovense"
 msgstr ""
 
