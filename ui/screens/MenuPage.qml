@@ -1,4 +1,3 @@
-
 import QtQuick 2.7
 import Lomiri.Components 1.3
 import QtQuick.Layouts 1.3
@@ -7,17 +6,21 @@ Page {
     id: menuScreen
 
     header: PageHeader {
+        id: menuHeader
         title: i18n.tr("uLovense")
     }
 
     Rectangle {
         anchors.fill: parent
-        color: "#101018"
+        color: appTheme.backgroundColor
     }
 
     ColumnLayout {
         anchors {
-            fill: parent
+            top: menuHeader.bottom
+            left: parent.left
+            right: parent.right
+            bottom: parent.bottom
             margins: units.gu(3)
         }
 
@@ -25,7 +28,7 @@ Page {
 
         Label {
             text: i18n.tr("Welcome back")
-            color: "#FFFFFF"
+            color: appTheme.textPrimaryColor
             font.pixelSize: units.gu(4)
             font.bold: true
             Layout.fillWidth: true
@@ -33,7 +36,7 @@ Page {
 
         Label {
             text: i18n.tr("Your Lovense devices")
-            color: "#9999AA"
+            color: appTheme.textSecondaryColor
             font.pixelSize: units.gu(2)
             Layout.fillWidth: true
         }
@@ -43,30 +46,35 @@ Page {
             Layout.preferredHeight: units.gu(22)
 
             radius: units.gu(2)
-            color: "#1D1D2B"
-            border.color: "#343044"
+            color: appTheme.surfaceColor
+            border.color: appTheme.surfaceBorderColor
 
             Column {
                 anchors.centerIn: parent
-                spacing: units.gu(2)
+                spacing: units.gu(1.5)
 
                 Label {
                     text: "♡"
-                    color: "#C879FF"
+                    color: bluetoothManager.connected ? appTheme.statusConnectedColor : appTheme.accentColor
                     font.pixelSize: units.gu(7)
                     anchors.horizontalCenter: parent.horizontalCenter
                 }
 
                 Label {
-                    text: i18n.tr("No device connected")
-                    color: "#FFFFFF"
+                    text: bluetoothManager.connected
+                          ? bluetoothManager.connectedDeviceName
+                          : i18n.tr("No device connected")
+                    color: appTheme.textPrimaryColor
                     font.pixelSize: units.gu(2.2)
+                    font.bold: bluetoothManager.connected
                     anchors.horizontalCenter: parent.horizontalCenter
                 }
 
                 Label {
-                    text: i18n.tr("Connect your Lovense device to begin")
-                    color: "#9999AA"
+                    text: bluetoothManager.connected
+                          ? (i18n.tr("Connected") + (bluetoothManager.batteryLevel > 0 ? " • " + i18n.tr("Battery: ") + bluetoothManager.batteryLevel + "%" : ""))
+                          : i18n.tr("Connect your Lovense device to begin")
+                    color: bluetoothManager.connected ? appTheme.statusConnectedColor : appTheme.textSecondaryColor
                     font.pixelSize: units.gu(1.5)
                     anchors.horizontalCenter: parent.horizontalCenter
                 }
@@ -74,9 +82,9 @@ Page {
         }
 
         Button {
-            text: i18n.tr("Connect device")
+            text: bluetoothManager.connected ? i18n.tr("Control device") : i18n.tr("Connect device")
             Layout.fillWidth: true
-            color: "#963FE0"
+            color: appTheme.primaryButtonColor
 
             onClicked: {
                 pageStack.push(Qt.resolvedUrl("DevicePage.qml"))
@@ -86,7 +94,7 @@ Page {
         Button {
             text: i18n.tr("Device settings")
             Layout.fillWidth: true
-            color: "#292638"
+            color: appTheme.secondaryButtonColor
 
             onClicked: {
                 pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
@@ -98,8 +106,8 @@ Page {
         }
 
         Label {
-            text: "uLovense • 1.0.0"
-            color: "#666677"
+            text: i18n.tr("Version %1").arg(Qt.application.version)
+            color: appTheme.textMutedColor
             font.pixelSize: units.gu(1.4)
             Layout.alignment: Qt.AlignHCenter
         }

@@ -5,16 +5,20 @@
 #include <QQuickView>
 #include <QQmlContext>
 #include <QDebug>
+#include "git_tag.h"
 #include "repository/services/BluetoothManager.h"
+#include "repository/services/ThemeManager.h"
 
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
+    app.setOrganizationName("ulovense.ivoxavier");
     app.setApplicationName("ulovense.ivoxavier");
 
-    qInfo() << "[uLovense] A iniciar aplicação";
+    QCoreApplication::setApplicationVersion(QStringLiteral(BUILD_VERSION));
 
     BluetoothManager bluetoothManager;
+    ThemeManager themeManager;
 
     QQuickView view;
 
@@ -22,12 +26,14 @@ int main(int argc, char *argv[])
         "bluetoothManager",
         &bluetoothManager
         );
+    view.rootContext()->setContextProperty(
+        "appTheme",
+        &themeManager
+        );
 
     view.setSource(QUrl("qrc:/Main.qml"));
     view.setResizeMode(QQuickView::SizeRootObjectToView);
     view.show();
-
-    qInfo() << "[uLovense] Interface carregada";
 
     return app.exec();
 }

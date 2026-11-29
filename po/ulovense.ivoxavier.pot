@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ulovense.ivoxavier\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 20:46+0000\n"
+"POT-Creation-Date: 2026-11-29 22:26+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,6 +17,255 @@ msgstr ""
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: ulovense.desktop.in.h:1
+#: ../Main.qml:113
+msgid "YOUR DEVICE. YOUR CONTROL."
+msgstr ""
+
+#: ../build/aarch64-linux-gnu/app/po/ulovense.desktop.in.h:1
+#: ../ui/screens/MenuPage.qml:10
+#: /home/ixsvf/Documentos/GitHub/uLovense/build/x86_64-linux-gnu/app/po/ulovense.desktop.in.h:1
 msgid "uLovense"
+msgstr ""
+
+#: ../repository/services/BluetoothManager.cpp:284
+msgid "Lovense device not found in scan list: %1"
+msgstr ""
+
+#: ../repository/services/BluetoothManager.cpp:317
+msgid "Failed to create BLE controller for %1"
+msgstr ""
+
+#: ../repository/services/BluetoothManager.cpp:365
+msgid "BLE connection error"
+msgstr ""
+
+#: ../repository/services/BluetoothManager.cpp:407
+msgid "Lovense control service (UART/GATT) not found."
+msgstr ""
+
+#: ../repository/services/BluetoothManager.cpp:453
+msgid "Write characteristic (TX) not found."
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:9
+msgid "My Device"
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:16 ../ui/screens/DevicePage.qml:41
+msgid "Connected to "
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:17
+msgid "Bluetooth not scanned"
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:28
+msgid "Searching for Lovense devices..."
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:35
+msgid "Connecting to Lovense device..."
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:47
+msgid "Disconnected"
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:55
+msgid "Lovense device"
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:79
+msgid "Search completed"
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:80
+msgid "No Lovense devices found"
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:86
+msgid "Bluetooth error: "
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:91
+msgid "Connection error: "
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:139
+msgid "My Lovense Device"
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:167
+msgid "Lovense"
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:176 ../ui/screens/DevicePage.qml:303
+#: ../ui/screens/MenuPage.qml:75
+msgid "Connected"
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:177
+msgid "Connecting..."
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:177
+msgid "Not connected"
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:186 ../ui/screens/MenuPage.qml:75
+msgid "Battery: "
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:195
+msgid "Cancel connection"
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:195
+msgid "Disconnect"
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:206
+msgid "Bluetooth discovery"
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:215
+msgid "Searching..."
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:216
+msgid "Search for Lovense devices"
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:222
+msgid "Starting search..."
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:230
+msgid "Stop search"
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:249
+msgid "Lovense devices found: "
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:273
+msgid "Connecting to "
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:321
+msgid "Vibration intensity"
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:350
+msgid "Stop"
+msgstr ""
+
+#: ../ui/screens/DevicePage.qml:365
+msgid ""
+"Device controls will become available after connecting to your Lovense "
+"device."
+msgstr ""
+
+#: ../ui/screens/MenuPage.qml:30
+msgid "Welcome back"
+msgstr ""
+
+#: ../ui/screens/MenuPage.qml:38
+msgid "Your Lovense devices"
+msgstr ""
+
+#: ../ui/screens/MenuPage.qml:66
+msgid "No device connected"
+msgstr ""
+
+#: ../ui/screens/MenuPage.qml:76
+msgid "Connect your Lovense device to begin"
+msgstr ""
+
+#: ../ui/screens/MenuPage.qml:85
+msgid "Connect device"
+msgstr ""
+
+#: ../ui/screens/MenuPage.qml:85
+msgid "Control device"
+msgstr ""
+
+#: ../ui/screens/MenuPage.qml:95
+msgid "Device settings"
+msgstr ""
+
+#: ../ui/screens/MenuPage.qml:109 ../ui/screens/SettingsPage.qml:328
+msgid "Version %1"
+msgstr ""
+
+#: ../ui/screens/SettingsPage.qml:9
+msgid "Settings"
+msgstr ""
+
+#: ../ui/screens/SettingsPage.qml:40
+msgid "Appearance"
+msgstr ""
+
+#: ../ui/screens/SettingsPage.qml:66
+msgid "App theme"
+msgstr ""
+
+#: ../ui/screens/SettingsPage.qml:75
+msgid "Choose between the original uLovense theme, Dark, or Light."
+msgstr ""
+
+#: ../ui/screens/SettingsPage.qml:84
+msgid "Current (uLovense)"
+msgstr ""
+
+#: ../ui/screens/SettingsPage.qml:85
+msgid "Signature deep violet look"
+msgstr ""
+
+#: ../ui/screens/SettingsPage.qml:91
+msgid "Dark"
+msgstr ""
+
+#: ../ui/screens/SettingsPage.qml:92
+msgid "Neutral dark interface"
+msgstr ""
+
+#: ../ui/screens/SettingsPage.qml:98
+msgid "Light"
+msgstr ""
+
+#: ../ui/screens/SettingsPage.qml:99
+msgid "Bright light interface"
+msgstr ""
+
+#: ../ui/screens/SettingsPage.qml:189
+msgid "General"
+msgstr ""
+
+#: ../ui/screens/SettingsPage.qml:209
+msgid "Auto connect"
+msgstr ""
+
+#: ../ui/screens/SettingsPage.qml:232
+msgid "Device preferences"
+msgstr ""
+
+#: ../ui/screens/SettingsPage.qml:254
+msgid "Default intensity"
+msgstr ""
+
+#: ../ui/screens/SettingsPage.qml:269
+msgid "Intensity: "
+msgstr ""
+
+#: ../ui/screens/SettingsPage.qml:292
+msgid "Default duration"
+msgstr ""
+
+#: ../ui/screens/SettingsPage.qml:308
+msgid " minutes"
+msgstr ""
+
+#: ../ui/screens/SettingsPage.qml:321
+msgid "Application"
 msgstr ""

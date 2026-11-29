@@ -1,4 +1,3 @@
-
 /*
  * Copyright (C) 2026 Ivo Xavier
  * SPDX-License-Identifier: GPL-3.0-only
@@ -18,7 +17,8 @@ MainView {
     width: units.gu(45)
     height: units.gu(75)
 
-    backgroundColor: "#101018"
+    theme.name: appTheme.lomiriThemeName
+    backgroundColor: appTheme.backgroundColor
 
     PageStack {
         id: pageStack
@@ -33,7 +33,7 @@ MainView {
 
         Rectangle {
             anchors.fill: parent
-            color: "#101018"
+            color: appTheme.backgroundColor
         }
 
         Column {
@@ -83,7 +83,7 @@ MainView {
                 id: appName
 
                 text: "uLovense"
-                color: "#FFFFFF"
+                color: appTheme.textPrimaryColor
 
                 font.pixelSize: units.gu(4)
                 font.bold: true
@@ -110,15 +110,15 @@ MainView {
             }
 
             Label {
-                text: "YOUR DEVICE. YOUR CONTROL."
-                color: "#888899"
+                text: i18n.tr("YOUR DEVICE. YOUR CONTROL.")
+                color: appTheme.textSecondaryColor
 
                 font.pixelSize: units.gu(1.4)
                 font.letterSpacing: units.gu(0.25)
 
                 anchors.horizontalCenter: parent.horizontalCenter
 
-                opacity: 0.8
+                opacity: 0.85
             }
         }
 
@@ -130,7 +130,7 @@ MainView {
             height: units.gu(0.4)
 
             radius: height / 2
-            color: "#30303D"
+            color: appTheme.loadingTrackColor
 
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
@@ -143,7 +143,7 @@ MainView {
                 height: parent.height
                 radius: parent.radius
 
-                color: "#B85CFF"
+                color: appTheme.accentColor
 
                 NumberAnimation {
                     target: loadingBar

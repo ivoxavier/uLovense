@@ -22,6 +22,32 @@ set(FULL_PROJECT_NAME "ulovense.ivoxavier")
 set(DATA_DIR /)
 set(DESKTOP_FILE_NAME ${PROJECT_NAME}.desktop)
 
+# Sets BUILD_VERSION: tag of the current git HEAD or devel build
+execute_process(
+  COMMAND git describe --tags --abbrev=0
+  OUTPUT_VARIABLE BUILD_VERSION_RAW
+  OUTPUT_STRIP_TRAILING_WHITESPACE
+  ERROR_QUIET
+  )
+  if(NOT BUILD_VERSION_RAW)
+     execute_process(
+      COMMAND git describe --tags --abbrev=0
+      OUTPUT_VARIABLE LAST_VERSION_RAW
+      OUTPUT_STRIP_TRAILING_WHITESPACE
+      ERROR_QUIET
+      )
+     execute_process(
+      COMMAND git rev-parse --short HEAD
+      OUTPUT_VARIABLE GIT_HASH
+      OUTPUT_STRIP_TRAILING_WHITESPACE
+      ERROR_QUIET
+     )
+     string(TIMESTAMP BUILD_VERSION_RAW "${LAST_VERSION_RAW}.%y%m%d%H%M%S" UTC)
+     message(STATUS "Development build. Git hash is: ${GIT_HASH}")
+endif(NOT BUILD_VERSION_RAW)
+string(SUBSTRING ${BUILD_VERSION_RAW} 1 -1 BUILD_VERSION)
+configure_file(git_tag.h.in ${CMAKE_CURRENT_BINARY_DIR}/git_tag.h)
+message(STATUS "Build version is: ${BUILD_VERSION}")
 
 
 configure_file(manifest.json.in ${CMAKE_CURRENT_BINARY_DIR}/manifest.json)
@@ -33,16 +59,27 @@ qt5_add_resources(QT_RESOURCES
     ui/screens/qml.qrc
     assets/assets.qrc
 )
+
+include_directories(${CMAKE_CURRENT_BINARY_DIR})
 add_executable(${PROJECT_NAME} main.cpp
     repository/services/BluetoothManager.cpp
     repository/services/BluetoothManager.h
+    repository/services/ThemeManager.cpp
+    repository/services/ThemeManager.h
     ${QT_RESOURCES})
 set_target_properties(${PROJECT_NAME} PROPERTIES LINK_FLAGS_RELEASE -s)
 target_link_libraries(${PROJECT_NAME} Qt5::Gui Qt5::Qml Qt5::Quick Qt5::QuickControls2 Qt5::Bluetooth)
 install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION ${CMAKE_INSTALL_PREFIX})
 
 # Translations
-file(GLOB_RECURSE I18N_SRC_FILES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}/po qml/*.qml qml/*.js)
+file(GLOB_RECURSE I18N_SRC_FILES
+    RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}/po
+    Main.qml
+    ui/*.qml
+    ui/*.js
+    repository/*.cpp
+    repository/*.h
+)
 list(APPEND I18N_SRC_FILES ${DESKTOP_FILE_NAME}.in.h)
 
 find_program(INTLTOOL_MERGE intltool-merge)
